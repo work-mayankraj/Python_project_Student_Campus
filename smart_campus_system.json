@@ -1,0 +1,210 @@
+{
+  "project": "Smart Campus Information System",
+  "description": "A single-file frontend web app (HTML/CSS/JS) for managing student records, sorting IDs, calculating fees, scanning directories, and saving/reading file records.",
+  "type": "Frontend Only (no backend/server)",
+  "entry_point": "smart_campus_system.html",
+
+  "layers": {
+
+    "frontend": {
+
+      "css": {
+        "description": "All styling lives inside a <style> block at the top of the HTML file. Uses CSS custom properties (variables) for theming.",
+        "external_fonts": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap",
+        "css_variables": {
+          "--dm": "'DM Sans', sans-serif",
+          "--ds": "'DM Serif Display', serif",
+          "--sage": "#4a7c59",
+          "--sage-light": "#e8f0eb",
+          "--sage-mid": "#b8d4c0",
+          "--warm": "#f9f6f0",
+          "--card": "#ffffff",
+          "--text": "#1a1a1a",
+          "--muted": "#6b7280",
+          "--border": "#e5e7eb",
+          "--accent": "#d4a853",
+          "--danger": "#e24b4a"
+        },
+        "sections": {
+          "auth": ".auth-wrap, .auth-logo, .auth-card, .auth-tabs, .auth-tab, .field, .btn-main, .auth-msg",
+          "dashboard": ".dash-wrap, .topbar, .topbar-left, .topbar-logo, .topbar-user, .btn-logout, .dash-body, .sidebar, .nav-item, .content, .page, .page-title, .page-sub",
+          "form_components": ".form-row, .f-field, .btn-sm, .btn-outline, .result-card, .result-row, .grade-badge (.g-A .g-B .g-C .g-D .g-F)",
+          "table": ".data-table, .tag",
+          "chips": ".course-chips, .chip",
+          "search": ".search-bar, .highlight",
+          "fee_calculator": ".fee-display, .fee-breakdown",
+          "stats": ".stats-bar, .stat-box",
+          "file": ".file-entry, .file-icon",
+          "performance_bars": ".bar-wrap, .bar-label, .bar-track, .bar-fill",
+          "welcome_home": ".welcome-grid, .w-card, .notice"
+        }
+      },
+
+      "html": {
+        "description": "All markup is in a single <div id='app'> which contains two top-level screens: authScreen and dashScreen.",
+        "screens": {
+          "auth_screen": {
+            "id": "authScreen",
+            "components": ["Sign In form (siUser, siPass)", "Register form (regName, regUser, regPass)", "Tab switcher (Sign In / Register)", "Auth message display (#authMsg)"]
+          },
+          "dashboard_screen": {
+            "id": "dashScreen",
+            "components": {
+              "topbar": ["Brand logo", "Logged-in username display (#topbarUser)", "Sign Out button"],
+              "sidebar": {
+                "nav_order": [
+                  "Home (nav-home → page-home)",
+                  "Register Student (nav-records → page-records)",
+                  "Display System (nav-analytics → page-analytics)",
+                  "Sort IDs (nav-search → page-search)",
+                  "Search Student (nav-grade → page-grade)",
+                  "Fee Cal (nav-fee → page-fee)",
+                  "Scan Directory (nav-dir → page-dir)",
+                  "Save File (nav-files → page-files)",
+                  "Read File (nav-courses → page-courses)"
+                ]
+              },
+              "pages": {
+                "page-home": "Welcome grid with 8 module cards",
+                "page-records": "Register Student — Name, Age, Grades inputs → Add Student button → renders data table",
+                "page-analytics": "Display System — auto-renders stats bar + score distribution bars + statistical summary",
+                "page-search": "Sort IDs — comma-separated IDs input + search target → Sort & Search button",
+                "page-grade": "Search Student — Name + Score inputs → Evaluate button → shows grade badge + remark",
+                "page-fee": "Fee Cal — Tuition, Hostel, Transport inputs → Calculate button → fee display card",
+                "page-dir": "Scan Directory — Directory Path input → Scan Directory button → tree view",
+                "page-files": "Save File — Student ID, Name, Marks inputs → Write Record + Generate Report buttons",
+                "page-courses": "Read File — Course Name + Credit inputs → Add Course button → chip list + enrollment report"
+              }
+            }
+          }
+        }
+      },
+
+      "javascript": {
+        "description": "All logic is vanilla JavaScript in a <script> block at the bottom of the HTML file. No libraries or frameworks used.",
+
+        "state_variables": {
+          "users": "Object — stores registered users as { username: { name, pass } }",
+          "currentUser": "Object | null — holds the logged-in user's data",
+          "courses": "Array — list of { name, credit } course objects",
+          "students": "Array — list of { name, age, grades[] } student objects (3 preloaded)",
+          "fileRecords": "Array — list of { id, name, marks } records written via Save File",
+          "virtualDir": "Object — simulated directory tree for the Scan Directory feature"
+        },
+
+        "modules": {
+          "auth": {
+            "functions": ["switchTab(t)", "doRegister()", "doSignin()", "doLogout()", "msg(id, txt, ok)"],
+            "description": "Handles sign in / register tab switching, user creation in memory, session start/end, and auth message display."
+          },
+          "navigation": {
+            "functions": ["showPage(p)"],
+            "description": "Activates the correct .page div and .nav-item by removing/adding the 'active' class."
+          },
+          "register_student": {
+            "page": "page-records",
+            "functions": ["addStudent()", "renderStudents()"],
+            "description": "Reads Name, Age, Grades from inputs, pushes to students[], and re-renders the student table."
+          },
+          "display_system": {
+            "page": "page-analytics",
+            "functions": ["renderAnalytics()"],
+            "description": "Computes per-student mean, overall average, top student; renders stats bar, score distribution bars, and statistical summary (mean, median, std dev)."
+          },
+          "sort_ids": {
+            "page": "page-search",
+            "functions": ["doSort()"],
+            "description": "Parses comma-separated IDs, runs bubble sort, then performs linear and binary search for the target ID."
+          },
+          "search_student": {
+            "page": "page-grade",
+            "functions": ["evalGrade()"],
+            "description": "Takes student name and score (0–100), computes letter grade (A/B/C/D/F) and remark, renders result card."
+          },
+          "fee_calculator": {
+            "page": "page-fee",
+            "functions": ["calcFee()"],
+            "description": "Sums Tuition + Hostel + Transport fees, displays total with ₹ formatting and itemised breakdown."
+          },
+          "scan_directory": {
+            "page": "page-dir",
+            "functions": ["scanDir()"],
+            "description": "Iterates the virtualDir object to render a visual folder tree. Detects empty folders and shows a custom error."
+          },
+          "save_file": {
+            "page": "page-files",
+            "functions": ["addFileRecord()", "renderFileDisplay()", "genReport()"],
+            "description": "Writes student records (ID, Name, Marks) to fileRecords[], renders them as file-entry cards. genReport() computes total, average, and top student."
+          },
+          "read_file": {
+            "page": "page-courses",
+            "functions": ["addCourse()", "removeCourse(i)", "renderCourses()"],
+            "description": "Manages up to 5 courses with credit values. Renders chip tags and an enrollment report with total credits."
+          }
+        },
+
+        "algorithms": {
+          "bubble_sort": {
+            "location": "doSort()",
+            "description": "Classic O(n²) bubble sort on integer student ID array."
+          },
+          "linear_search": {
+            "location": "doSort()",
+            "description": "Scans sorted array left to right for target ID, returns index."
+          },
+          "binary_search": {
+            "location": "doSort()",
+            "description": "Divides sorted array in half iteratively to find target ID."
+          },
+          "grade_evaluation": {
+            "location": "evalGrade()",
+            "rules": {
+              "A": "score >= 90 — Excellent",
+              "B": "score >= 75 — Very Good",
+              "C": "score >= 60 — Good",
+              "D": "score >= 40 — Average",
+              "F": "score < 40 — Needs Improvement"
+            }
+          },
+          "statistics": {
+            "location": "renderAnalytics()",
+            "computed": ["Mean (average)", "Median", "Standard Deviation"]
+          }
+        }
+      }
+    },
+
+    "backend": {
+      "description": "There is NO backend. This project is entirely client-side. All data lives in JavaScript variables in memory and resets on page refresh.",
+      "recommendation": "To add persistence, connect a backend (e.g. Node.js + Express + MongoDB) or use localStorage/sessionStorage for browser-side persistence."
+    },
+
+    "database": {
+      "description": "There is NO database. Data is held in in-memory JS variables (users, students, courses, fileRecords, virtualDir).",
+      "recommendation": "To persist data, add localStorage calls or a REST API backed by a database like PostgreSQL or MongoDB."
+    },
+
+    "external_dependencies": {
+      "fonts": {
+        "provider": "Google Fonts",
+        "url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap",
+        "families": ["DM Sans (300, 400, 500, 600)", "DM Serif Display (normal, italic)"]
+      },
+      "icons": {
+        "provider": "Tabler Icons",
+        "url": "https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css",
+        "usage": "Used via <i class='ti ti-*'> elements throughout sidebar and home cards"
+      },
+      "frameworks": "None — pure vanilla HTML, CSS, JavaScript"
+    },
+
+    "file_structure": {
+      "description": "Single-file project. Everything is in one .html file.",
+      "recommended_github_structure": {
+        "smart_campus_system.html": "Main application file (entire project)",
+        "README.md": "Project description, features list, how to run",
+        "smart_campus_system.json": "This file — code map / documentation"
+      }
+    }
+  }
+}

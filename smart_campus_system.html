@@ -1,0 +1,553 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dm:'DM Sans',sans-serif;--ds:'DM Serif Display',serif;--sage:#4a7c59;--sage-light:#e8f0eb;--sage-mid:#b8d4c0;--warm:#f9f6f0;--card:#ffffff;--text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;--accent:#d4a853;--danger:#e24b4a}
+body{font-family:var(--dm);background:var(--warm);color:var(--text);min-height:600px}
+#app{min-height:600px}
+
+/* AUTH */
+.auth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:600px;padding:2rem;background:var(--warm)}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo h1{font-family:var(--ds);font-size:2.2rem;color:var(--sage);line-height:1.1}
+.auth-logo p{font-size:.85rem;color:var(--muted);margin-top:.4rem;letter-spacing:.06em;text-transform:uppercase}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:380px;box-shadow:0 2px 20px rgba(0,0,0,.06)}
+.auth-tabs{display:flex;background:#f3f4f6;border-radius:10px;padding:3px;margin-bottom:1.5rem}
+.auth-tab{flex:1;text-align:center;padding:.45rem;font-size:.85rem;font-weight:500;border-radius:8px;cursor:pointer;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:var(--card);color:var(--sage);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin-bottom:.4rem;letter-spacing:.03em}
+.field input{width:100%;padding:.65rem .9rem;border:1.5px solid var(--border);border-radius:10px;font-family:var(--dm);font-size:.9rem;background:#fafafa;color:var(--text);transition:border .2s;outline:none}
+.field input:focus{border-color:var(--sage);background:#fff}
+.btn-main{width:100%;padding:.75rem;background:var(--sage);color:#fff;border:none;border-radius:10px;font-family:var(--dm);font-size:.95rem;font-weight:500;cursor:pointer;transition:background .2s}
+.btn-main:hover{background:#3d6b4a}
+.auth-msg{font-size:.8rem;text-align:center;margin-top:.75rem;min-height:1.2rem;color:var(--danger)}
+.auth-msg.ok{color:var(--sage)}
+
+/* DASHBOARD */
+.dash-wrap{display:none;flex-direction:column;min-height:600px}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.topbar-left{display:flex;align-items:center;gap:.75rem}
+.topbar-logo{font-family:var(--ds);font-size:1.3rem;color:var(--sage)}
+.topbar-user{font-size:.82rem;color:var(--muted)}
+.btn-logout{font-size:.78rem;padding:.35rem .8rem;background:transparent;border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted);font-family:var(--dm);transition:all .2s}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+.dash-body{display:flex;flex:1}
+.sidebar{width:200px;background:var(--card);border-right:1px solid var(--border);padding:1rem 0;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.2rem;font-size:.83rem;color:var(--muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--sage-light);color:var(--sage)}
+.nav-item.active{background:var(--sage-light);color:var(--sage);border-left-color:var(--sage);font-weight:500}
+.nav-item i{font-size:16px;width:18px}
+.content{flex:1;padding:1.5rem;overflow-y:auto;max-height:530px}
+.page{display:none}
+.page.active{display:block}
+.page-title{font-family:var(--ds);font-size:1.5rem;color:var(--sage);margin-bottom:.25rem}
+.page-sub{font-size:.82rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* FORM COMPONENTS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-row.single{grid-template-columns:1fr}
+.f-field label{font-size:.78rem;font-weight:500;color:var(--muted);display:block;margin-bottom:.35rem}
+.f-field input,.f-field select{width:100%;padding:.55rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-family:var(--dm);font-size:.85rem;background:#fafafa;color:var(--text);outline:none;transition:border .2s}
+.f-field input:focus,.f-field select:focus{border-color:var(--sage);background:#fff}
+.btn-sm{padding:.5rem 1.2rem;background:var(--sage);color:#fff;border:none;border-radius:8px;font-family:var(--dm);font-size:.83rem;cursor:pointer;transition:background .2s}
+.btn-sm:hover{background:#3d6b4a}
+.btn-outline{background:transparent;border:1.5px solid var(--sage);color:var(--sage)}
+.btn-outline:hover{background:var(--sage-light)}
+.result-card{background:var(--sage-light);border:1px solid var(--sage-mid);border-radius:12px;padding:1.2rem;margin-top:1rem}
+.result-card h3{font-size:.82rem;font-weight:500;color:var(--sage);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.05em}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--sage-mid);font-size:.85rem}
+.result-row:last-child{border-bottom:none}
+.result-row .val{font-weight:500;color:var(--sage)}
+.grade-badge{display:inline-block;padding:.25rem .8rem;border-radius:20px;font-size:.85rem;font-weight:600}
+.g-A{background:#dcfce7;color:#166534}
+.g-B{background:#dbeafe;color:#1e40af}
+.g-C{background:#fef9c3;color:#854d0e}
+.g-D{background:#fed7aa;color:#9a3412}
+.g-F{background:#fee2e2;color:#991b1b}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.75rem}
+.data-table th{background:var(--sage-light);color:var(--sage);font-weight:500;padding:.5rem .75rem;text-align:left;border-bottom:2px solid var(--sage-mid);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.data-table td{padding:.5rem .75rem;border-bottom:1px solid var(--border);color:var(--text)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#f9fafb}
+.tag{display:inline-block;padding:.15rem .55rem;border-radius:20px;font-size:.72rem;font-weight:500;background:var(--sage-light);color:var(--sage)}
+
+/* COURSE CHIPS */
+.course-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.chip{background:#fff;border:1.5px solid var(--sage-mid);border-radius:20px;padding:.3rem .9rem;font-size:.8rem;display:flex;align-items:center;gap:.4rem;color:var(--sage)}
+.chip button{background:none;border:none;cursor:pointer;color:#999;font-size:14px;line-height:1;padding:0;margin-left:2px}
+.chip button:hover{color:var(--danger)}
+
+/* SEARCH */
+.search-bar{display:flex;gap:.75rem;margin-bottom:1rem;align-items:center}
+.search-bar input{flex:1;padding:.55rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-family:var(--dm);font-size:.85rem;outline:none;transition:border .2s}
+.search-bar input:focus{border-color:var(--sage)}
+.highlight{background:#fef3c7;font-weight:500;border-radius:2px;padding:0 2px}
+
+/* FEE CALC */
+.fee-display{background:linear-gradient(135deg,var(--sage) 0%,#3d6b4a 100%);border-radius:14px;padding:1.5rem;color:#fff;text-align:center;margin-top:1rem}
+.fee-display .label{font-size:.78rem;opacity:.8;margin-bottom:.3rem}
+.fee-display .amount{font-family:var(--ds);font-size:2.2rem}
+.fee-display .amount span{font-size:1rem;margin-right:.3rem;opacity:.8}
+.fee-breakdown{margin-top:.75rem;font-size:.82rem;opacity:.85}
+.fee-breakdown div{display:flex;justify-content:space-between;padding:.2rem 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.fee-breakdown div:last-child{border-bottom:none;font-weight:500;padding-top:.4rem;opacity:1;font-size:.9rem}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.2rem}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;text-align:center}
+.stat-box .num{font-family:var(--ds);font-size:1.8rem;color:var(--sage)}
+.stat-box .lbl{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+
+/* FILE */
+.file-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;font-size:.83rem}
+.file-entry .fname{font-weight:500;color:var(--text)}
+.file-entry .fmeta{font-size:.75rem;color:var(--muted);margin-top:.15rem}
+.file-icon{width:32px;height:32px;border-radius:8px;background:var(--sage-light);display:flex;align-items:center;justify-content:center;color:var(--sage);font-size:16px;flex-shrink:0}
+
+/* PERFORMANCE */
+.bar-wrap{margin-bottom:.75rem}
+.bar-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.3rem;color:var(--text)}
+.bar-track{background:#e5e7eb;border-radius:20px;height:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;background:var(--sage);transition:width .6s ease}
+.bar-fill.blue{background:#378add}
+.bar-fill.amber{background:#ef9f27}
+
+/* WELCOME */
+.welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-top:1rem}
+.w-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;transition:all .2s;text-align:center}
+.w-card:hover{border-color:var(--sage);transform:translateY(-2px);box-shadow:0 4px 12px rgba(74,124,89,.12)}
+.w-card i{font-size:24px;color:var(--sage);display:block;margin-bottom:.5rem}
+.w-card span{font-size:.78rem;color:var(--muted)}
+.notice{background:var(--sage-light);border-left:3px solid var(--sage);border-radius:0 8px 8px 0;padding:.7rem 1rem;font-size:.83rem;color:var(--sage);margin-bottom:1.2rem}
+</style>
+
+<div id="app">
+
+<!-- AUTH SCREEN -->
+<div class="auth-wrap" id="authScreen">
+  <div class="auth-logo">
+    <h1>Smart Campus</h1>
+    <p>Information System</p>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('signin')">Sign In</div>
+      <div class="auth-tab" onclick="switchTab('register')">Register</div>
+    </div>
+    <div id="signinForm">
+      <div class="field"><label>Username</label><input id="siUser" placeholder="Enter your username" /></div>
+      <div class="field"><label>Password</label><input id="siPass" type="password" placeholder="Enter password" /></div>
+      <button class="btn-main" onclick="doSignin()">Sign In</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="field"><label>Full Name</label><input id="regName" placeholder="Your full name" /></div>
+      <div class="field"><label>Username</label><input id="regUser" placeholder="Choose a username" /></div>
+      <div class="field"><label>Password</label><input id="regPass" type="password" placeholder="Create a password" /></div>
+      <button class="btn-main" onclick="doRegister()">Create Account</button>
+    </div>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash-wrap" id="dashScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">Smart Campus</span>
+      <span class="topbar-user" id="topbarUser"></span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+  <div class="dash-body">
+    <div class="sidebar">
+      <div class="nav-item active" onclick="showPage('home')" id="nav-home"><i class="ti ti-home" aria-hidden="true"></i>Home</div>
+      <div class="nav-item" onclick="showPage('records')" id="nav-records"><i class="ti ti-user-plus" aria-hidden="true"></i>Register Student</div>
+      <div class="nav-item" onclick="showPage('analytics')" id="nav-analytics"><i class="ti ti-chart-bar" aria-hidden="true"></i>Display System</div>
+      <div class="nav-item" onclick="showPage('search')" id="nav-search"><i class="ti ti-arrows-sort" aria-hidden="true"></i>Sort IDs</div>
+      <div class="nav-item" onclick="showPage('grade')" id="nav-grade"><i class="ti ti-search" aria-hidden="true"></i>Search Student</div>
+      <div class="nav-item" onclick="showPage('fee')" id="nav-fee"><i class="ti ti-coin" aria-hidden="true"></i>Fee Cal</div>
+      <div class="nav-item" onclick="showPage('dir')" id="nav-dir"><i class="ti ti-folder" aria-hidden="true"></i>Scan Directory</div>
+      <div class="nav-item" onclick="showPage('files')" id="nav-files"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save File</div>
+      <div class="nav-item" onclick="showPage('courses')" id="nav-courses"><i class="ti ti-file-import" aria-hidden="true"></i>Read File</div>
+    </div>
+
+    <div class="content">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="page-title">Welcome back 👋</div>
+        <div class="page-sub" id="homeWelcomeText">Smart Campus Information System</div>
+        <div class="notice">All 8 modules are integrated and ready. Click any card below or use the sidebar to navigate.</div>
+        <div class="welcome-grid">
+          <div class="w-card" onclick="showPage('records')"><i class="ti ti-user-plus" aria-hidden="true"></i><span>Register Student</span></div>
+          <div class="w-card" onclick="showPage('analytics')"><i class="ti ti-chart-bar" aria-hidden="true"></i><span>Display System</span></div>
+          <div class="w-card" onclick="showPage('search')"><i class="ti ti-arrows-sort" aria-hidden="true"></i><span>Sort IDs</span></div>
+          <div class="w-card" onclick="showPage('grade')"><i class="ti ti-search" aria-hidden="true"></i><span>Search Student</span></div>
+          <div class="w-card" onclick="showPage('fee')"><i class="ti ti-coin" aria-hidden="true"></i><span>Fee Cal</span></div>
+          <div class="w-card" onclick="showPage('dir')"><i class="ti ti-folder" aria-hidden="true"></i><span>Scan Directory</span></div>
+          <div class="w-card" onclick="showPage('files')"><i class="ti ti-device-floppy" aria-hidden="true"></i><span>Save File</span></div>
+          <div class="w-card" onclick="showPage('courses')"><i class="ti ti-file-import" aria-hidden="true"></i><span>Read File</span></div>
+        </div>
+      </div>
+
+      <!-- Q1: GRADE EVAL -->
+      <div class="page" id="page-grade">
+        <div class="page-title">Search Student</div>
+        <div class="page-sub">Enter student name and score to get grade and remark</div>
+        <div class="form-row">
+          <div class="f-field"><label>Student Name</label><input id="gName" placeholder="e.g. Priya" /></div>
+          <div class="f-field"><label>Exam Score (0–100)</label><input id="gScore" type="number" min="0" max="100" placeholder="e.g. 82" /></div>
+        </div>
+        <button class="btn-sm" onclick="evalGrade()">Evaluate</button>
+        <div id="gradeResult"></div>
+      </div>
+
+      <!-- Q2: COURSE ENROLLMENT -->
+      <div class="page" id="page-courses">
+        <div class="page-title">Read File</div>
+        <div class="page-sub">Add up to 5 courses with credit values</div>
+        <div class="form-row">
+          <div class="f-field"><label>Course Name</label><input id="cName" placeholder="e.g. Mathematics" /></div>
+          <div class="f-field"><label>Credit Value</label><input id="cCredit" type="number" min="1" placeholder="e.g. 4" /></div>
+        </div>
+        <button class="btn-sm" onclick="addCourse()">Add Course</button>
+        <div class="course-chips" id="courseChips"></div>
+        <div id="courseResult"></div>
+      </div>
+
+      <!-- Q3: STUDENT RECORDS -->
+      <div class="page" id="page-records">
+        <div class="page-title">Register Student</div>
+        <div class="page-sub">Manage student profiles with grades and event participation</div>
+        <div class="form-row">
+          <div class="f-field"><label>Name</label><input id="sName" placeholder="Student name" /></div>
+          <div class="f-field"><label>Age</label><input id="sAge" type="number" placeholder="Age" /></div>
+        </div>
+        <div class="form-row single">
+          <div class="f-field"><label>Grades (comma separated)</label><input id="sGrades" placeholder="e.g. 85, 90, 78" /></div>
+        </div>
+        <button class="btn-sm" onclick="addStudent()">Add Student</button>
+        <div id="studentsTable" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- Q4: SEARCH & SORT -->
+      <div class="page" id="page-search">
+        <div class="page-title">Sort IDs</div>
+        <div class="page-sub">Bubble sort + linear & binary search on student ID list</div>
+        <div class="form-row">
+          <div class="f-field"><label>Student IDs (comma separated)</label><input id="ssIds" value="105, 102, 110, 108, 101, 115" /></div>
+          <div class="f-field"><label>Search for ID</label><input id="ssTarget" type="number" placeholder="e.g. 108" /></div>
+        </div>
+        <div style="display:flex;gap:.6rem">
+          <button class="btn-sm" onclick="doSort()">Sort & Search</button>
+        </div>
+        <div id="sortResult"></div>
+      </div>
+
+      <!-- Q5: FEE CALC -->
+      <div class="page" id="page-fee">
+        <div class="page-title">Fee Cal</div>
+        <div class="page-sub">Calculate total student fee with optional hostel and transport</div>
+        <div class="form-row">
+          <div class="f-field"><label>Tuition Fee (₹)</label><input id="fTuition" type="number" value="50000" /></div>
+          <div class="f-field"><label>Hostel Fee (₹) – optional</label><input id="fHostel" type="number" placeholder="0" /></div>
+        </div>
+        <div class="form-row single">
+          <div class="f-field"><label>Transportation Fee (₹) – optional</label><input id="fTransport" type="number" placeholder="0" /></div>
+        </div>
+        <button class="btn-sm" onclick="calcFee()">Calculate</button>
+        <div id="feeResult"></div>
+      </div>
+
+      <!-- Q6: FILE RECORDS -->
+      <div class="page" id="page-files">
+        <div class="page-title">Save File</div>
+        <div class="page-sub">Write student records to a virtual file and generate report</div>
+        <div class="form-row">
+          <div class="f-field"><label>Student ID</label><input id="fId" type="number" placeholder="e.g. 105" /></div>
+          <div class="f-field"><label>Name</label><input id="fName" placeholder="Student name" /></div>
+        </div>
+        <div class="form-row single">
+          <div class="f-field"><label>Marks</label><input id="fMarks" type="number" placeholder="0–100" /></div>
+        </div>
+        <div style="display:flex;gap:.6rem">
+          <button class="btn-sm" onclick="addFileRecord()">Write Record</button>
+          <button class="btn-sm btn-outline" onclick="genReport()">Generate Report</button>
+        </div>
+        <div id="fileDisplay" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- Q7: DIRECTORY -->
+      <div class="page" id="page-dir">
+        <div class="page-title">Directory Scanner</div>
+        <div class="page-sub">Simulate scanning a project folder structure</div>
+        <div class="form-row single">
+          <div class="f-field"><label>Directory Path</label><input id="dirPath" value="Projects/" placeholder="e.g. Projects/" /></div>
+        </div>
+        <button class="btn-sm" onclick="scanDir()">Scan Directory</button>
+        <div id="dirResult" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- Q8: ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="page-title">Display System</div>
+        <div class="page-sub">Statistical summary and visual analysis of student scores</div>
+        <div id="analyticsContent"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+var users={};
+var currentUser=null;
+var courses=[];
+var students=[
+  {name:"Priya",age:20,grades:[85,90,78]},
+  {name:"Rahul",age:21,grades:[72,88,91]},
+  {name:"Anita",age:19,grades:[95,89,92]}
+];
+var fileRecords=[];
+var virtualDir={
+  "Projects":{
+    "Student1":{"report.docx":null},
+    "Student2":{"code.py":null},
+    "EmptyFolder":{}
+  }
+};
+
+function msg(id,txt,ok){
+  var el=document.getElementById(id);
+  el.textContent=txt;
+  el.className='auth-msg'+(ok?' ok':'');
+}
+
+function switchTab(t){
+  document.querySelectorAll('.auth-tab').forEach(function(el,i){el.classList.toggle('active',i===(t==='signin'?0:1))});
+  document.getElementById('signinForm').style.display=t==='signin'?'':'none';
+  document.getElementById('registerForm').style.display=t==='register'?'':'none';
+  msg('authMsg','');
+}
+
+function doRegister(){
+  var n=document.getElementById('regName').value.trim();
+  var u=document.getElementById('regUser').value.trim();
+  var p=document.getElementById('regPass').value.trim();
+  if(!n||!u||!p){msg('authMsg','Please fill all fields');return;}
+  if(users[u]){msg('authMsg','Username already taken');return;}
+  users[u]={name:n,pass:p};
+  msg('authMsg','Account created! Please sign in.', true);
+  switchTab('signin');
+}
+
+function doSignin(){
+  var u=document.getElementById('siUser').value.trim();
+  var p=document.getElementById('siPass').value.trim();
+  if(!u||!p){msg('authMsg','Please fill all fields');return;}
+  if(!users[u]||users[u].pass!==p){msg('authMsg','Invalid username or password');return;}
+  currentUser=users[u];
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('dashScreen').style.display='flex';
+  document.getElementById('topbarUser').textContent='Hi, '+currentUser.name+' 👤';
+  document.getElementById('homeWelcomeText').textContent='Welcome back, '+currentUser.name+'! Everything is ready for you.';
+  renderAnalytics();
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('dashScreen').style.display='none';
+  msg('authMsg','');
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(el){el.classList.remove('active')});
+  document.querySelectorAll('.nav-item').forEach(function(el){el.classList.remove('active')});
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+}
+
+/* Q1 */
+function evalGrade(){
+  var n=document.getElementById('gName').value.trim();
+  var s=parseFloat(document.getElementById('gScore').value);
+  if(!n||isNaN(s)||s<0||s>100){document.getElementById('gradeResult').innerHTML='<div class="result-card"><p style="color:var(--danger);font-size:.83rem">Please enter a valid name and score (0–100).</p></div>';return;}
+  var g,r;
+  if(s>=90){g='A';r='Excellent';}else if(s>=75){g='B';r='Very Good';}else if(s>=60){g='C';r='Good';}else if(s>=40){g='D';r='Average';}else{g='F';r='Needs Improvement';}
+  document.getElementById('gradeResult').innerHTML='<div class="result-card"><h3>Student Report</h3><div class="result-row"><span>Name</span><span class="val">'+n+'</span></div><div class="result-row"><span>Score</span><span class="val">'+s+'</span></div><div class="result-row"><span>Grade</span><span class="grade-badge g-'+g+'">'+g+'</span></div><div class="result-row"><span>Remark</span><span class="val">'+r+'</span></div></div>';
+}
+
+/* Q2 */
+function addCourse(){
+  var n=document.getElementById('cName').value.trim();
+  var c=parseInt(document.getElementById('cCredit').value);
+  if(!n){alert('Please enter a course name.');return;}
+  if(isNaN(c)||c<=0){alert('Credit must be a positive number.');return;}
+  if(courses.length>=5){alert('Maximum 5 courses reached!');return;}
+  courses.push({name:n,credit:c});
+  document.getElementById('cName').value='';
+  document.getElementById('cCredit').value='';
+  renderCourses();
+}
+function removeCourse(i){courses.splice(i,1);renderCourses();}
+function renderCourses(){
+  var chips='';
+  courses.forEach(function(c,i){chips+='<div class="chip"><i class="ti ti-book" style="font-size:13px" aria-hidden="true"></i>'+c.name+' ('+c.credit+' cr)<button onclick="removeCourse('+i+')" title="Remove">×</button></div>';});
+  document.getElementById('courseChips').innerHTML=chips;
+  var res='';
+  if(courses.length>0){
+    res='<div class="result-card"><h3>Enrollment Report</h3>';
+    courses.forEach(function(c){res+='<div class="result-row"><span>'+c.name+'</span><span class="val">'+c.credit+' credits</span></div>';});
+    var tot=courses.reduce(function(a,c){return a+c.credit;},0);
+    res+='<div class="result-row"><span>Total Credits</span><span class="val">'+tot+'</span></div></div>';
+  }
+  document.getElementById('courseResult').innerHTML=res;
+}
+
+/* Q3 */
+function addStudent(){
+  var n=document.getElementById('sName').value.trim();
+  var a=parseInt(document.getElementById('sAge').value);
+  var g=document.getElementById('sGrades').value.split(',').map(function(x){return parseInt(x.trim());}).filter(function(x){return !isNaN(x);});
+  if(!n||isNaN(a)||g.length===0){alert('Please fill all fields correctly.');return;}
+  students.push({name:n,age:a,grades:g});
+  document.getElementById('sName').value='';document.getElementById('sAge').value='';document.getElementById('sGrades').value='';
+  renderStudents();
+}
+function renderStudents(){
+  if(students.length===0){document.getElementById('studentsTable').innerHTML='';return;}
+  var html='<table class="data-table"><thead><tr><th>Name</th><th>Age</th><th>Grades</th><th>Avg</th></tr></thead><tbody>';
+  students.forEach(function(s){
+    var avg=(s.grades.reduce(function(a,b){return a+b;},0)/s.grades.length).toFixed(1);
+    html+='<tr><td>'+s.name+'</td><td>'+s.age+'</td><td>'+s.grades.join(', ')+'</td><td><span class="tag">'+avg+'</span></td></tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('studentsTable').innerHTML=html;
+}
+
+/* Q4 */
+function doSort(){
+  var raw=document.getElementById('ssIds').value.split(',').map(function(x){return parseInt(x.trim());}).filter(function(x){return !isNaN(x);});
+  var tgt=parseInt(document.getElementById('ssTarget').value);
+  if(raw.length===0){document.getElementById('sortResult').innerHTML='<p style="color:var(--danger);font-size:.83rem;margin-top:.75rem">Please enter valid IDs.</p>';return;}
+  var arr=raw.slice();
+  var n=arr.length;
+  for(var i=0;i<n;i++){for(var j=0;j<n-i-1;j++){if(arr[j]>arr[j+1]){var tmp=arr[j];arr[j]=arr[j+1];arr[j+1]=tmp;}}}
+  var linResult='Not found',binResult='Not found';
+  for(var k=0;k<arr.length;k++){if(arr[k]===tgt){linResult='Found at index '+k;break;}}
+  var lo=0,hi=arr.length-1;
+  while(lo<=hi){var mid=Math.floor((lo+hi)/2);if(arr[mid]===tgt){binResult='Found at index '+mid;break;}else if(arr[mid]<tgt){lo=mid+1;}else{hi=mid-1;}}
+  var html='<div class="result-card"><h3>Sort & Search Results</h3>';
+  html+='<div class="result-row"><span>Original IDs</span><span class="val">'+raw.join(', ')+'</span></div>';
+  html+='<div class="result-row"><span>Sorted (Bubble Sort)</span><span class="val">'+arr.join(', ')+'</span></div>';
+  if(!isNaN(tgt)){html+='<div class="result-row"><span>Linear Search ('+tgt+')</span><span class="val">'+linResult+'</span></div>';html+='<div class="result-row"><span>Binary Search ('+tgt+')</span><span class="val">'+binResult+'</span></div>';}
+  html+='</div>';
+  document.getElementById('sortResult').innerHTML=html;
+}
+
+/* Q5 */
+function calcFee(){
+  var t=parseInt(document.getElementById('fTuition').value)||0;
+  var h=parseInt(document.getElementById('fHostel').value)||0;
+  var tr=parseInt(document.getElementById('fTransport').value)||0;
+  var total=t+h+tr;
+  var html='<div class="fee-display"><div class="label">Total Fee</div><div class="amount"><span>₹</span>'+total.toLocaleString('en-IN')+'</div><div class="fee-breakdown">';
+  html+='<div><span>Tuition Fee</span><span>₹'+t.toLocaleString('en-IN')+'</span></div>';
+  if(h>0)html+='<div><span>Hostel Fee</span><span>₹'+h.toLocaleString('en-IN')+'</span></div>';
+  if(tr>0)html+='<div><span>Transportation</span><span>₹'+tr.toLocaleString('en-IN')+'</span></div>';
+  html+='<div><span>Total</span><span>₹'+total.toLocaleString('en-IN')+'</span></div></div></div>';
+  document.getElementById('feeResult').innerHTML=html;
+}
+
+/* Q6 */
+function addFileRecord(){
+  var id=document.getElementById('fId').value.trim();
+  var n=document.getElementById('fName').value.trim();
+  var m=parseInt(document.getElementById('fMarks').value);
+  if(!id||!n||isNaN(m)||m<0||m>100){alert('Please fill all fields correctly.');return;}
+  fileRecords.push({id:id,name:n,marks:m});
+  document.getElementById('fId').value='';document.getElementById('fName').value='';document.getElementById('fMarks').value='';
+  renderFileDisplay();
+}
+function genReport(){
+  if(fileRecords.length===0){alert('No records yet. Add some first!');return;}
+  var tot=fileRecords.reduce(function(a,r){return a+r.marks;},0);
+  var avg=(tot/fileRecords.length).toFixed(1);
+  var top=fileRecords.reduce(function(a,r){return r.marks>a.marks?r:a;});
+  var html=document.getElementById('fileDisplay').innerHTML;
+  html+='<div class="result-card" style="margin-top:.75rem"><h3>Generated Report</h3>';
+  html+='<div class="result-row"><span>Total Students</span><span class="val">'+fileRecords.length+'</span></div>';
+  html+='<div class="result-row"><span>Average Marks</span><span class="val">'+avg+'</span></div>';
+  html+='<div class="result-row"><span>Top Student</span><span class="val">'+top.name+' ('+top.marks+')</span></div></div>';
+  document.getElementById('fileDisplay').innerHTML=html;
+}
+function renderFileDisplay(){
+  var html='<div style="display:flex;flex-direction:column;gap:.4rem">';
+  fileRecords.forEach(function(r){html+='<div class="file-entry"><div class="file-icon"><i class="ti ti-file-text" aria-hidden="true"></i></div><div style="flex:1;padding:0 .75rem"><div class="fname">'+r.name+'</div><div class="fmeta">ID: '+r.id+' • Marks: '+r.marks+'</div></div><span class="tag">'+r.marks+'</span></div>';});
+  html+='</div>';
+  document.getElementById('fileDisplay').innerHTML=html;
+}
+
+/* Q7 */
+function scanDir(){
+  var path=document.getElementById('dirPath').value.trim()||'Projects/';
+  var html='<div class="result-card"><h3>Directory Tree: '+path+'</h3><div style="font-family:var(--font-mono, monospace);font-size:.8rem;line-height:2">';
+  html+='<div>📁 '+path+'</div>';
+  var errors=[];
+  Object.keys(virtualDir).forEach(function(folder){
+    html+='<div style="padding-left:1.2rem">📁 '+folder+'/</div>';
+    var sub=virtualDir[folder];
+    Object.keys(sub).forEach(function(sf){
+      var files=Object.keys(sub[sf]);
+      html+='<div style="padding-left:2.4rem">📁 '+sf+'/</div>';
+      if(files.length===0){errors.push('Empty folder detected: '+folder+'/'+sf);}
+      files.forEach(function(f){html+='<div style="padding-left:3.6rem">📄 '+f+'</div>';});
+    });
+  });
+  html+='</div>';
+  if(errors.length>0){html+='<div style="margin-top:.75rem;padding:.6rem;background:#fee2e2;border-radius:8px;font-size:.8rem;color:#991b1b"><strong>Custom Error:</strong> '+errors.join('; ')+'</div>';}
+  html+='</div>';
+  document.getElementById('dirResult').innerHTML=html;
+}
+
+/* Q8 */
+function renderAnalytics(){
+  var data=students.length>0?students:[
+    {name:"Priya",age:20,grades:[85,90,78]},
+    {name:"Rahul",age:21,grades:[72,88,91]},
+    {name:"Anita",age:19,grades:[95,89,92]}
+  ];
+  var allAvgs=data.map(function(s){return s.grades.reduce(function(a,b){return a+b;},0)/s.grades.length;});
+  var overallAvg=(allAvgs.reduce(function(a,b){return a+b;},0)/allAvgs.length).toFixed(1);
+  var top=data.reduce(function(a,s,i){return allAvgs[i]>allAvgs[a]?i:a;},0);
+  var html='<div class="stats-bar"><div class="stat-box"><div class="num">'+data.length+'</div><div class="lbl">Students</div></div><div class="stat-box"><div class="num">'+overallAvg+'</div><div class="lbl">Avg Score</div></div><div class="stat-box"><div class="num">'+data[top].name+'</div><div class="lbl">Top Student</div></div></div>';
+  html+='<div class="result-card"><h3>Score Distribution per Student</h3>';
+  data.forEach(function(s,i){
+    var avg=allAvgs[i];
+    var pct=Math.round((avg/100)*100);
+    var cls=pct>=75?'':'pct>=60?"blue":"amber"';
+    var fillcls=avg>=75?'':'';
+    var col=avg>=75?'var(--sage)':avg>=60?'#378add':'#ef9f27';
+    html+='<div class="bar-wrap"><div class="bar-label"><span>'+s.name+'</span><span>'+avg.toFixed(1)+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+col+'"></div></div></div>';
+  });
+  html+='</div>';
+  html+='<div class="result-card" style="margin-top:.75rem"><h3>Statistical Summary</h3>';
+  data.forEach(function(s){
+    var g=s.grades;
+    var mn=(g.reduce(function(a,b){return a+b;})/g.length).toFixed(1);
+    var sorted=g.slice().sort(function(a,b){return a-b;});
+    var med=sorted.length%2===0?(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2:sorted[Math.floor(sorted.length/2)];
+    var std=Math.sqrt(g.reduce(function(a,b){return a+Math.pow(b-mn,2);},0)/g.length).toFixed(1);
+    html+='<div class="result-row"><span>'+s.name+'</span><span class="val" style="font-size:.78rem">Mean: '+mn+' | Median: '+med+' | Std: '+std+'</span></div>';
+  });
+  html+='</div>';
+  document.getElementById('analyticsContent').innerHTML=html;
+}
+
+renderStudents();
+</script>
